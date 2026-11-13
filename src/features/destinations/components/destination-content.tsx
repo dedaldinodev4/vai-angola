@@ -4,13 +4,20 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { DemoArt } from "@/components/media/demo-art";
 import { DestinationCard } from "./destination-card";
+import { AddToItinerary } from "@/features/personal/components/add-to-itinerary";
 
 import { getRelatedDestinations } from "@/features/destinations/utils/related";
 import { destinationRepository } from "@/features/destinations/repositories/destination-repository";
 import { buildExploreHref } from "@/features/destinations/utils/search-params";
 
+import { listArticles } from "@/features/editorial/utils/articles-queries";
+import { listAllEvents } from "@/features/events/utils/query-events";
+import { listExperiences } from "@/features/experiences/utils/queries";
+
 import { categoryLabel } from "@/lib/constants/categories";
 import { provinceSlugOf } from "@/lib/constants/provinces";
+import { FavoriteButton } from "@/features/personal/components/favorite-button";
+import { formatLongDate } from "@/lib/formatters/date";
 
 interface DestinationContentProps {
   params: Promise<{ slug: string }>;
@@ -20,13 +27,23 @@ export default async function DestinationContent({
   params,
 }: DestinationContentProps) {
   const { slug } = await params;
-
   const destination = await destinationRepository.getBySlug(slug);
 
   if (!destination) notFound();
 
-  const all = await destinationRepository.list();
+  const [all, experiences, articles, events] = await Promise.all([
+    destinationRepository.list(),
+    listExperiences(),
+    listArticles(),
+    listAllEvents(),
+  ]);
   const related = getRelatedDestinations(all, destination);
+  const here = {
+    experiences: experiences.filter((x) => x.destinationSlug === destination.slug),
+    articles: articles.filter((a) => a.destinationSlug === destination.slug),
+    events: events.filter((e) => e.destinationSlug === destination.slug),
+  };
+  const hasHere = here.experiences.length + here.articles.length + here.events.length > 0;
 
   return (
     <>
@@ -52,6 +69,10 @@ export default async function DestinationContent({
             </p>
             <h1 className="mt-2">{destination.name}</h1>
             <p className="mt-6 max-w-[56ch] text-lg text-ink/85">{destination.description}</p>
+
+            <div className="mt-8">
+              <FavoriteButton destinationId={destination.id} destinationName={destination.name} variant="text" />
+            </div>
 
             <dl className="mt-10 space-y-6 border-t border-ink/20 pt-6">
               <div>
@@ -81,6 +102,46 @@ export default async function DestinationContent({
                 </dd>
               </div>
             </dl>
+
+            <AddToItinerary destinationId={destination.id} destinationName={destination.name} />
+
+            {hasHere && (
+              <section aria-labelledby="neste-destino-title" className="mt-10 border-t border-ink/20 pt-6">
+                <h2 id="neste-destino-title" className="text-2xl">
+                  Neste destino
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {here.experiences.map((x) => (
+                    <li key={x.id}>
+                      <span className="font-semibold">{x.title}</span>
+                      <span className="block text-ink/75">Experiência: {x.summary}</span>
+                    </li>
+                  ))}
+                  {here.articles.map((a) => (
+                    <li key={a.id}>
+                      <Link
+                        href={`/stories/${a.slug}`}
+                        className="font-semibold underline decoration-terracotta decoration-2 underline-offset-4 hover:text-terracotta-deep"
+                      >
+                        {a.title}
+                      </Link>
+                      <span className="block text-ink/75">História</span>
+                    </li>
+                  ))}
+                  {here.events.map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        href={`/events/${e.slug}`}
+                        className="font-semibold underline decoration-terracotta decoration-2 underline-offset-4 hover:text-terracotta-deep"
+                      >
+                        {e.title}
+                      </Link>
+                      <span className="block text-ink/75">Evento fictício, {formatLongDate(e.date)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             <p className="mt-10 max-w-md text-sm text-ink/70">
               Conteúdo de demonstração, ainda não verificado. Horários, preços, acessos e informação prática serão
