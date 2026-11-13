@@ -1,5 +1,7 @@
 import Link from "next/link";
+
 import { DemoArt } from "@/components/media/demo-art";
+import { FavoriteButton } from "@/features/personal/components/favorite-button";
 import type { Destination } from "@/types";
 
 type DestinationCardProps = {
@@ -20,12 +22,17 @@ export function DestinationCard({
   const { name, slug, province, shortDescription, art } = destination;
   return (
     <article className={`group relative ${className}`}>
-      <DemoArt
-        scene={art.scene}
-        tone={art.tone}
-        label={name}
-        className={`w-full rounded-sm ${imageClassName}`}
-      />
+      <div className="relative">
+        <DemoArt
+          scene={art.scene}
+          tone={art.tone}
+          label={name}
+          className={`w-full rounded-sm ${imageClassName}`}
+        />
+        <div className="absolute right-3 top-3 z-10">
+          <FavoriteButton destinationId={destination.id} destinationName={name} />
+        </div>
+      </div>
       <div className="mt-4">
         <p className="text-sm font-semibold text-olive-deep">{province}</p>
         <h3 className={`mt-1 ${large ? "text-[clamp(1.75rem,1.3rem+1.6vw,2.5rem)]" : ""}`}>
