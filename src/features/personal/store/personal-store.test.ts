@@ -26,7 +26,7 @@ function stubWindow(localStorage: unknown) {
 /** Simula "recarregar a página": módulo novo, mesmo localStorage. */
 async function freshStore() {
   vi.resetModules();
-  return import("./store");
+  return import("./personal-store");
 }
 
 beforeEach(() => vi.resetModules());

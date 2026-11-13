@@ -6,3 +6,6 @@ export const primaryButtonClass =
 
 export const textLinkClass =
   "font-semibold underline decoration-terracotta decoration-2 underline-offset-4 transition-colors duration-[var(--duration-fast)] hover:text-terracotta-deep";
+
+export const secondaryButtonClass =
+  "inline-flex min-h-11 items-center justify-center rounded-md border border-ink/40 bg-white px-4 text-sm font-semibold transition-colors duration-[var(--duration-fast)] hover:border-ink disabled:cursor-not-allowed disabled:border-ink/20 disabled:text-ink/50 disabled:hover:border-ink/20";
