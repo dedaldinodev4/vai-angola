@@ -3,9 +3,19 @@ import type { ProvinceName } from "@/lib/constants/provinces";
 
 export type DemoScene = "falls" | "cliffs" | "moon" | "coast" | "fort" | "rocks";
 export type DemoTone = 0 | 1 | 2;
+export type DemoImage = { kind: "demo"; scene: DemoScene; tone: DemoTone };
+export type PhotoImage = {
+  kind: "photo";
+  src: string;
+  alt: string;
+  credit: string;
+  license: string;
+  sourceUrl?: string;
+};
 
 //* Destinations *//
 export type DestinationCategory = CategoryId;
+export type DestinationImage = DemoImage | PhotoImage;
 
 export type Destination = {
   id: string;
@@ -17,6 +27,7 @@ export type Destination = {
   categories: DestinationCategory[];
   activities: string[];
   art: { scene: DemoScene; tone: DemoTone };
+  photos?: PhotoImage[];
   featured: boolean;
   published: boolean;
   isDemo: true;

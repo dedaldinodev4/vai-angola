@@ -122,4 +122,19 @@ export const destinations: readonly Destination[] = [
     published: true,
     isDemo: true,
   },
+  {
+    id: "dst-009",
+    slug: "baia-azul",
+    name: "Baía Azul",
+    shortDescription: "A água de um azul-safira profundo, os promontórios rochosos e area clara",
+    description:
+      "A Baía Azul faz jus ao nome. A água de um azul-safira profundo, os promontórios rochosos e area clara fazem dela o recanto mais bonito da província.",
+    province: "Benguela",
+    categories: ["beach", "culture"],
+    activities: ["Passeio", "Praia", "Gastronomia"],
+    art: { scene: "coast", tone: 1 },
+    featured: false,
+    published: true,
+    isDemo: true,
+  },
 ];
