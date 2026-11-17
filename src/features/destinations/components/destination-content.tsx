@@ -5,7 +5,9 @@ import { Container } from "@/components/layout/container";
 import { DemoArt } from "@/components/media/demo-art";
 import { DestinationCard } from "./destination-card";
 import { AddToItinerary } from "@/features/personal/components/add-to-itinerary";
+import { DestinationGallery } from "@/features/destinations/components/destination-gallery";
 
+import { getGalleryImages } from "@/features/destinations/utils/images";
 import { getRelatedDestinations } from "@/features/destinations/utils/related";
 import { destinationRepository } from "@/features/destinations/repositories/destination-repository";
 import { buildExploreHref } from "@/features/destinations/utils/search-params";
@@ -149,11 +151,10 @@ export default async function DestinationContent({
             </p>
           </div>
 
-          <DemoArt
-            scene={destination.art.scene}
-            tone={destination.art.tone}
-            label={destination.name}
-            className="aspect-4/5 w-full rounded-sm lg:col-span-7 lg:aspect-5/6"
+          <DestinationGallery
+            images={getGalleryImages(destination)}
+            name={destination.name}
+            className="lg:col-span-7"
           />
         </div>
       </Container>
