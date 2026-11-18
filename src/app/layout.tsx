@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const playfair = localFont({
@@ -22,6 +23,8 @@ const manrope = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  robots: site.allowIndexing ? undefined : { index: false, follow: false },
   title: {
     default: "Vai Angola — Descobre mais. Vive Angola.",
     template: "%s | Vai Angola",
