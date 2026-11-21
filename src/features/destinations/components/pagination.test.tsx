@@ -30,7 +30,7 @@ describe("Destinations - Pagination", () => {
     expect(screen.getByRole("link", { name: "Página 2" })).toHaveAttribute("href", "/explore?page=2");
     expect(screen.getByRole("link", { name: "Seguinte" })).toHaveAttribute("href", "/explore?page=2");
     expect(screen.queryByRole("link", { name: "Anterior" })).not.toBeInTheDocument();
-    
+    //expect(await axeViolations(container)).toEqual([]);
   });
 
   it("using filters in others pages", () => {

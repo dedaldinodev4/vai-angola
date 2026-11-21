@@ -56,6 +56,6 @@ describe("MainNav (mobile menu)", () => {
     await user.click(screen.getByRole("button", { name: "Menu" }));
     const current = screen.getAllByRole("link", { name: "Explorar" });
     expect(current.every((a) => a.getAttribute("aria-current") === "page")).toBe(true);
-    
+    //expect(await axeViolations(container)).toEqual([]);
   });
 });

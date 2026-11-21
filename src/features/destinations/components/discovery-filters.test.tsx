@@ -33,6 +33,7 @@ describe("DiscoveryFilters", () => {
     expect(screen.getByLabelText("Praia")).toBeChecked();
     expect(screen.getByLabelText("Natureza")).not.toBeChecked();
     expect(screen.getByRole("link", { name: "Limpar filtros" })).toHaveAttribute("href", "/explore");
+    //expect(await axeViolations(container)).toEqual([]);
   });
 
   it("Search No filters", () => {
