@@ -79,7 +79,7 @@ export function MainNav() {
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink/30 px-4 text-sm font-semibold transition-colors duration-[var(--duration-fast)] hover:border-ink"
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink/30 px-4 text-sm font-semibold transition-colors duration-(--duration-fast) hover:border-ink"
         >
           {open ? "Fechar" : "Menu"}
         </button>
@@ -91,7 +91,7 @@ export function MainNav() {
           aria-label="Principal (móvel)"
           className="absolute inset-x-0 top-full border-b border-ink/15 bg-paper md:hidden"
         >
-          <div className="mx-auto max-w-[var(--container-page)] px-5 py-6 sm:px-8">
+          <div className="mx-auto max-w-page px-5 py-6 sm:px-8">
             <NavList
               items={MAIN_NAV}
               pathname={pathname}
