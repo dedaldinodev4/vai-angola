@@ -50,7 +50,7 @@ export function FavoritesView({ destinations }: { destinations: Destination[] })
           <ul className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {saved.map((destination) => (
               <li key={destination.id}>
-                <DestinationCard destination={destination} imageClassName="aspect-[4/5]" />
+                <DestinationCard destination={destination} imageClassName="aspect-[4/5]" headingLevel={2} />
               </li>
             ))}
           </ul>
