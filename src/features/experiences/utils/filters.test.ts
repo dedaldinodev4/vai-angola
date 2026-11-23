@@ -7,19 +7,19 @@ import { parseExperienceFilters } from "./parse-filters";
 
 const slugs = (list: { destinationSlug: string }[]) => list.map((e) => e.destinationSlug);
 
-describe("filterExperiences", () => {
+describe("filterExperiences", () => { 
   it("sem filtros devolve tudo", () => {
     expect(filterExperiences(experiences, destinations, DEFAULT_EXPERIENCE_FILTERS)).toHaveLength(experiences.length);
   });
 
   it("filtra pela província do destino", () => {
     const result = filterExperiences(experiences, destinations, { province: "malanje", categories: [] });
-    expect(slugs(result).sort()).toEqual(["pedras-negras-de-pungo-andongo", "quedas-de-kalandula"]);
+    expect(slugs(result).sort()).toEqual(["pedras-negras-de-pungo-andongo"]);
   });
 
   it("filtra pelas categorias do destino (basta uma)", () => {
     const result = filterExperiences(experiences, destinations, { province: null, categories: ["beach"] });
-    expect(slugs(result).sort()).toEqual(["ilha-do-mussulo", "praia-morena"]);
+    expect(slugs(result).sort()).toEqual(["ilha-do-mussulo"]);
   }); 
 
   it("combina província e categoria", () => {

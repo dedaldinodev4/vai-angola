@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { destinations } from "@/mocks/destinations";
+
+import { makeDestination } from "@/test/factories";
 import { getCoverImage, getGalleryImages } from "./images";
 import type { Destination, PhotoImage } from "@/types";
 
-const base = destinations[0];
+const base = makeDestination();
 const photo = (n: number): PhotoImage => ({
   kind: "photo",
   src: `/images/destinations/${base.slug}/${n}.jpg`,
@@ -11,7 +12,7 @@ const photo = (n: number): PhotoImage => ({
   credit: "Autor Exemplo",
   license: "CC BY 4.0",
 });
-
+ 
 describe("getGalleryImages", () => {
   it("sem fotografias gera 3 variações de demonstração, todas diferentes", () => {
     const images = getGalleryImages(base);
