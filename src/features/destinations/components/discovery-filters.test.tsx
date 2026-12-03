@@ -23,7 +23,7 @@ afterEach(() => cleanup());
 
 
 describe("DiscoveryFilters", () => {
-  it("returns current search and give button 'Limpar filtros'", async () => {
+  it("reflects the current query and offers 'Limpar filtros' (clear filters)", async () => {
     const { container } = render(
       <DiscoveryFilters query={{ ...DEFAULT_QUERY, q: "mar", province: "luanda", categories: ["beach"], sort: "name" }} />,
     );
@@ -36,7 +36,7 @@ describe("DiscoveryFilters", () => {
     //expect(await axeViolations(container)).toEqual([]);
   });
 
-  it("Search No filters", () => {
+  it("without filters hides 'Limpar filtros' and the form uses GET to /explore", () => {
     render(<DiscoveryFilters query={DEFAULT_QUERY} />);
     expect(screen.queryByRole("link", { name: "Limpar filtros" })).not.toBeInTheDocument();
     const form = screen.getByRole("search", { name: "Filtrar destinos" });

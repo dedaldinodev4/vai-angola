@@ -23,15 +23,15 @@ const photos: PhotoImage[] = [1, 2, 3].map((n) => ({
   license: "CC BY 4.0",
 }));
 
-describe("DestinationGallery com ilustrações de demonstração", () => {
-  it("mostra a primeira imagem, legenda de demonstração e contador", () => {
+describe("DestinationGallery with demo illustrations", () => {
+  it("shows the first image, the demo caption and the counter", () => {
     render(<DestinationGallery images={demo} name={destination.name} />);
     expect(screen.getAllByRole("img", { name: new RegExp(destination.name) }).length).toBeGreaterThan(0);
     expect(screen.getByText(/ilustração de demonstração, a substituir por fotografia/i)).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Imagem 1 de 3");
   });
 
-  it("miniaturas, Seguinte e Anterior mudam a imagem, com volta ao princípio e ao fim", async () => {
+  it("thumbnails, Next and Previous change the image, wrapping at both ends", async () => {
     const user = userEvent.setup();
     render(<DestinationGallery images={demo} name={destination.name} />);
     const thumb = (n: number) => screen.getByRole("button", { name: `Ver imagem ${n} de 3` });
@@ -48,7 +48,7 @@ describe("DestinationGallery com ilustrações de demonstração", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Imagem 3 de 3");
   });
 
-  it("funciona só com teclado (Tab + Enter)", async () => {
+  it("works with the keyboard only (Tab + Enter)", async () => {
     const user = userEvent.setup();
     render(<DestinationGallery images={demo} name={destination.name} />);
     await user.tab(); // miniatura 1
@@ -58,31 +58,31 @@ describe("DestinationGallery com ilustrações de demonstração", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Imagem 2 de 3");
   });
 
-  it("com uma só imagem não mostra controlos inúteis", () => {
+  it("with a single image shows no useless controls", () => {
     render(<DestinationGallery images={demo.slice(0, 1)} name={destination.name} />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("sem imagens não rebenta", () => {
+  it("does not crash without images", () => {
     const { container } = render(<DestinationGallery images={[]} name={destination.name} />);
     expect(container).toBeEmptyDOMElement();
   });
  
-  it("o HTML do servidor mostra a primeira imagem", () => {
+  it("the server HTML shows the first image", () => {
     const html = renderToString(<DestinationGallery images={demo} name={destination.name} />).replaceAll("<!-- -->", "");
   
     expect(html).toContain("Imagem 1 de 3");
     expect(html).toContain("Ver imagem 2 de 3"); 
   });
 
-  // it("não tem violações de acessibilidade detetáveis (axe)", async () => {
+  // it("has no detectable accessibility violations (axe)", async () => {
   //   const { container } = render(<DestinationGallery images={demo} name={destination.name} />);
   //   expect(await axeViolations(container)).toEqual([]);
   // });
 });
 
-describe("DestinationGallery com fotografias reais", () => {
-  it("usa o alt de cada fotografia e mostra crédito e licença", async () => {
+describe("DestinationGallery with real photos", () => {
+  it("uses each photo's alt and shows credit and license", async () => {
     const user = userEvent.setup();
     render(<DestinationGallery images={photos} name="Destino de exemplo" />);
 
@@ -95,7 +95,7 @@ describe("DestinationGallery com fotografias reais", () => {
     expect(screen.getByText("Foto: Autor 2. Licença: CC BY 4.0.")).toBeInTheDocument();
   });
 
-  // it("não tem violações de acessibilidade detetáveis (axe)", async () => {
+  // it("has no detectable accessibility violations (axe)", async () => {
   //   const { container } = render(<DestinationGallery images={photos} name="Destino de exemplo" />);
   //   expect(await axeViolations(container)).toEqual([]);
   // });

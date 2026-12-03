@@ -45,7 +45,7 @@ const [kalandula, tundavala, mussulo] = ["quedas-de-kalandula", "fenda-da-tundav
 
 
 describe("Personal Journey", () => {
-  it("favorites items: list, titles and axe", async () => {
+  it("favorites with items: list, headings and axe", async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ 
       version: 1, 
       favorites: [kalandula.id, mussulo.id], 
@@ -61,7 +61,7 @@ describe("Personal Journey", () => {
     //expect(await axeViolations(container)).toEqual([]);
   });
 
-  it("itineraries", async () => {
+  it("itineraries with stops: the full editor passes axe", async () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -79,7 +79,7 @@ describe("Personal Journey", () => {
     //expect(await axeViolations(container)).toEqual([]);
   });
 
-  it("destination does not exists is fix not error", async () => {
+  it("a stop for a destination that no longer exists is handled without error", async () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ version: 1, favorites: [], itineraries: [{ id: "i1", name: "Antigo", stops: ["dst-999", kalandula.id], createdAt: "t", updatedAt: "t" }] }),
@@ -90,7 +90,7 @@ describe("Personal Journey", () => {
     expect(screen.getByRole("button", { name: "Remover paragem do roteiro" })).toBeInTheDocument();
   });
 
-  it("should add an itinerary", async () => {
+  it("'add to itinerary' with existing itineraries passes axe", async () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ version: 1, favorites: [], itineraries: [{ id: "i1", name: "Fim de semana", stops: [], createdAt: "t", updatedAt: "t" }] }),

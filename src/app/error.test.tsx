@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import ErrorPage from "@/app/error";
 
 describe("ErrorPage", () => {
-  it(" register an error, try again and go back to home", async () => {
+  it("logs the error, offers to retry and to go back home", async () => {
     const user = userEvent.setup();
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const retry = vi.fn();

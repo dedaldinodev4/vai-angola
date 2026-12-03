@@ -14,7 +14,7 @@ const photo = (n: number): PhotoImage => ({
 });
  
 describe("getGalleryImages", () => {
-  it("sem fotografias gera 3 variações de demonstração, todas diferentes", () => {
+  it("without photos generates 3 distinct demo variations", () => {
     const images = getGalleryImages(base);
     expect(images).toHaveLength(3);
     expect(images.every((i) => i.kind === "demo")).toBe(true);
@@ -22,18 +22,18 @@ describe("getGalleryImages", () => {
     expect(new Set(keys).size).toBe(3);
   });
 
-  it("a capa sem fotografias respeita a ilustração original", () => {
+  it("the cover without photos respects the original illustration", () => {
     const cover = getCoverImage(base);
     expect(cover).toMatchObject({ kind: "demo", scene: base.art.scene, tone: base.art.tone });
   });
 
-  it("com fotografias usa-as, pela ordem, e a primeira é a capa", () => {
+  it("with photos uses them in order and the first is the cover", () => {
     const withPhotos: Destination = { ...base, photos: [photo(1), photo(2)] };
     expect(getGalleryImages(withPhotos)).toEqual([photo(1), photo(2)]);
     expect(getCoverImage(withPhotos)).toEqual(photo(1));
   });
 
-  it("lista de fotografias vazia volta às ilustrações", () => {
+  it("an empty photo list falls back to illustrations", () => {
     expect(getGalleryImages({ ...base, photos: [] })[0].kind).toBe("demo");
   });
 });

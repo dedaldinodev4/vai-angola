@@ -24,7 +24,7 @@ afterEach(() => cleanup());
 
 
 describe("Destinations - Pagination", () => {
-  it("first page: previous does not active, current page marked, links with URL right", async () => {
+  it("first page: Previous is inactive, the current page is marked, links have the right URL", async () => {
     const { container } = render(<Pagination query={DEFAULT_QUERY} page={1} totalPages={2} />);
     expect(screen.getByRole("link", { name: "Página 1" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Página 2" })).toHaveAttribute("href", "/explore?page=2");
@@ -33,7 +33,7 @@ describe("Destinations - Pagination", () => {
     //expect(await axeViolations(container)).toEqual([]);
   });
 
-  it("using filters in others pages", () => {
+  it("keeps filters in the links and is hidden with a single page", () => {
     const { container, rerender } = render(
       <Pagination query={{ ...DEFAULT_QUERY, province: "luanda", sort: "name" }} page={2} totalPages={3} />,
     );

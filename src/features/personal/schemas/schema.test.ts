@@ -13,26 +13,26 @@ const valid: PersonalState = {
 };
 
 describe("parsePersisted", () => {
-  it("aceita o que serializeState produz (ida e volta)", () => {
+  it("accepts what serializeState produces (round trip)", () => {
     expect(parsePersisted(serializeState(valid))).toEqual({ kind: "ok", state: valid });
     expect(parsePersisted(serializeState(EMPTY_STATE))).toEqual({ kind: "ok", state: EMPTY_STATE });
   });
 
-  it.each(["", "{", "not json", "null", "42", '"texto"', "[]"])("trata %j como corrupto", (raw) => {
+  it.each(["", "{", "not json", "null", "42", '"texto"', "[]"])("treats %j as corrupt", (raw) => {
     expect(parsePersisted(raw)).toEqual({ kind: "corrupt" });
   });
 
-  it("objeto sem versão ou com versão inválida é corrupto", () => {
+  it("an object without a version, or with an invalid one, is corrupt", () => {
     expect(parsePersisted('{"favorites":[]}')).toEqual({ kind: "corrupt" });
     expect(parsePersisted('{"version":"1","favorites":[],"itineraries":[]}')).toEqual({ kind: "corrupt" });
     expect(parsePersisted('{"version":0,"favorites":[],"itineraries":[]}')).toEqual({ kind: "corrupt" });
   });
 
-  it("versão futura é reconhecida como não suportada", () => {
+  it("a future version is recognised as unsupported", () => {
     expect(parsePersisted('{"version":2,"favorites":[],"itineraries":[]}')).toEqual({ kind: "unsupported-version" });
   });
 
-  it("recupera o que é válido e sinaliza o resto (partial)", () => {
+  it("recovers what is valid and flags the rest (partial)", () => {
     const raw = JSON.stringify({
       version: 1,
       favorites: ["dst-001", 7, "", null, "dst-001", "dst-002"],
@@ -50,7 +50,7 @@ describe("parsePersisted", () => {
     expect(outcome.state.itineraries).toEqual([valid.itineraries[0]]);
   });
 
-  it("remove paragens repetidas e respeita os limites", () => {
+  it("removes duplicate stops and respects the limits", () => {
     const stops = Array.from({ length: LIMITS.stops + 5 }, (_, i) => `d${i}`);
     const raw = JSON.stringify({
       version: 1,
@@ -64,19 +64,19 @@ describe("parsePersisted", () => {
     expect(new Set(outcome.state.itineraries[0].stops).size).toBe(LIMITS.stops);
   });
 
-  it("ignora IDs de roteiro repetidos", () => {
+  it("ignores duplicate itinerary ids", () => {
     const raw = JSON.stringify({ version: 1, favorites: [], itineraries: [valid.itineraries[0], valid.itineraries[0]] });
     const outcome = parsePersisted(raw);
     expect(outcome.kind).toBe("partial");
     if (outcome.kind === "partial") expect(outcome.state.itineraries).toHaveLength(1);
   });
 
-  it("campos em falta contam como dados danificados", () => {
+  it("missing fields count as damaged data", () => {
     const outcome = parsePersisted('{"version":1}');
     expect(outcome).toEqual({ kind: "partial", state: EMPTY_STATE });
   });
 
-  it("não executa nem confia em conteúdo estranho (prototype pollution)", () => {
+  it("does not execute or trust odd content (prototype pollution)", () => {
     const outcome = parsePersisted('{"version":1,"favorites":[],"itineraries":[],"__proto__":{"admin":true}}');
     expect(outcome.kind).toBe("ok");
     expect(({} as Record<string, unknown>).admin).toBeUndefined();

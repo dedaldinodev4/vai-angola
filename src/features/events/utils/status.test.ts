@@ -7,19 +7,19 @@ import { DEFAULT_EVENT_FILTERS, daysBetween, getEventStatus, listEvents } from "
 const TODAY = "2026-11-11";
 
 describe("getEventStatus", () => {
-  it("distingue passado, hoje e futuro", () => {
+  it("tells past, today and future apart", () => {
     expect(getEventStatus("2026-11-10", TODAY)).toBe("past");
     expect(getEventStatus("2026-11-11", TODAY)).toBe("today");
     expect(getEventStatus("2026-11-12", TODAY)).toBe("upcoming");
   });
 
-  it("funciona na viragem de ano", () => {
+  it("works across a year boundary", () => {
     expect(getEventStatus("2026-12-31", "2027-01-01")).toBe("past");
   });
 });
 
 describe("listEvents", () => {
-  it("separa próximos (por ordem de data) e esconde os terminados por omissão", () => {
+  it("splits upcoming (by date) and hides finished events by default", () => {
     const result = listEvents(events, DEFAULT_EVENT_FILTERS, TODAY);
     expect(result.upcoming.map((e) => e.slug)).toEqual([
       "festival-musica-da-costa",
@@ -31,50 +31,50 @@ describe("listEvents", () => {
     expect(result.pastCount).toBe(1);
   });
 
-  it("mostra terminados quando pedido", () => {
+  it("shows finished events when requested", () => {
     const result = listEvents(events, { ...DEFAULT_EVENT_FILTERS, includePast: true }, TODAY);
     expect(result.past.map((e) => e.slug)).toEqual(["mostra-de-artesanato-da-baia"]);
   });
 
-  it("um evento hoje conta como próximo", () => {
+  it("an event happening today counts as upcoming", () => {
     const result = listEvents(events, DEFAULT_EVENT_FILTERS, "2027-03-13");
     expect(result.upcoming[0].slug).toBe("festival-musica-da-costa");
   });
 
-  it("filtra por província", () => {
+  it("filters by province", () => {
     const result = listEvents(events, { province: "benguela", includePast: true }, TODAY);
     expect(result.upcoming.map((e) => e.slug)).toEqual(["encontro-fotografia-de-viagem"]);
     expect(result.past.map((e) => e.slug)).toEqual(["mostra-de-artesanato-da-baia"]);
   });
 
-  it("depois de todos os eventos, não há próximos", () => {
+  it("after all events, none are upcoming", () => {
     const result = listEvents(events, DEFAULT_EVENT_FILTERS, "2030-01-01");
     expect(result.upcoming).toEqual([]);
     expect(result.pastCount).toBe(events.length);
   });
 
-  it("não altera a lista original", () => {
+  it("does not mutate the original list", () => {
     const copy = [...events];
     listEvents(events, { province: null, includePast: true }, TODAY);
     expect(events).toEqual(copy);
   });
 });
 
-describe("parse/build dos filtros de eventos", () => {
-  it("lê valores válidos e ignora inválidos", () => {
+describe("event filters parse/build", () => {
+  it("reads valid values and ignores invalid ones", () => {
     expect(parseEventFilters({ province: "huila", pastEvents: "1" })).toEqual({ province: "huila", includePast: true });
     expect(parseEventFilters({ province: "xx", pastEvents: "sim" })).toEqual(DEFAULT_EVENT_FILTERS);
     expect(parseEventFilters({})).toEqual(DEFAULT_EVENT_FILTERS);
   });
 
-  it("constrói o URL sem valores padrão", () => {
+  it("builds the URL without default values", () => {
     expect(buildEventsHref()).toBe("/events");
     expect(buildEventsHref({ province: "luanda", includePast: true })).toBe("/events?province=luanda&pastEvents=1");
   });
 });
 
 describe("daysBetween", () => {
-  it("conta dias de calendário", () => {
+  it("counts calendar days", () => {
     expect(daysBetween("2026-11-11", "2026-11-11")).toBe(0);
     expect(daysBetween("2026-11-11", "2026-11-14")).toBe(3);
     expect(daysBetween("2026-12-30", "2027-01-02")).toBe(3);

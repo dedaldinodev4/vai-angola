@@ -33,21 +33,21 @@ beforeEach(() => vi.resetModules());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("store", () => {
-  it("snapshot do servidor é vazio e não está pronto (igual ao primeiro render do cliente)", async () => {
+  it("server snapshot is empty and not ready (same as the first client render)", async () => {
     const store = await freshStore();
     expect(store.getServerSnapshot()).toMatchObject({ ready: false, issue: null });
     expect(store.getServerSnapshot().data.favorites).toEqual([]);
     expect(store.getServerSnapshot()).toBe(store.getServerSnapshot());
   });
 
-  it("no cliente, lê o armazenamento e fica pronto", async () => {
+  it("on the client, reads storage and becomes ready", async () => {
     stubWindow(fakeStorage());
     const store = await freshStore();
     expect(store.getSnapshot()).toMatchObject({ ready: true, issue: null });
     expect(store.getSnapshot()).toBe(store.getSnapshot()); // referência estável (exigido por useSyncExternalStore)
   });
 
-  it("guarda e sobrevive a um 'refresh'", async () => {
+  it("saves and survives a refresh", async () => {
     const ls = fakeStorage();
     stubWindow(ls);
     let store = await freshStore();
@@ -63,7 +63,7 @@ describe("store", () => {
     expect(data.itineraries).toEqual([{ id: "i1", name: "Costa", stops: ["dst-004"], createdAt: "t", updatedAt: "t2" }]);
   });
 
-  it("transição inválida não grava nem notifica", async () => {
+  it("an invalid transition neither saves nor notifies", async () => {
     const ls = fakeStorage();
     stubWindow(ls);
     const store = await freshStore();
@@ -75,7 +75,7 @@ describe("store", () => {
     expect(ls.data.has(STORAGE_KEY)).toBe(false);
   });
 
-  it("notifica quem subscreveu quando o estado muda", async () => {
+  it("notifies subscribers when the state changes", async () => {
     stubWindow(fakeStorage());
     const store = await freshStore();
     const listener = vi.fn();
@@ -87,7 +87,7 @@ describe("store", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("dados corrompidos: começa vazio, avisa e guarda cópia", async () => {
+  it("corrupt data: starts empty, warns and keeps a backup", async () => {
     const ls = fakeStorage({ [STORAGE_KEY]: "{{lixo" });
     stubWindow(ls);
     const store = await freshStore();
@@ -96,7 +96,7 @@ describe("store", () => {
     expect(ls.data.get(BACKUP_KEY)).toBe("{{lixo");
   });
 
-  it("falha ao gravar: mantém em memória e avisa; recupera quando voltar a gravar", async () => {
+  it("write failure: keeps state in memory and warns; recovers when writing works again", async () => {
     let failing = true;
     const ls = fakeStorage();
     stubWindow({
@@ -116,7 +116,7 @@ describe("store", () => {
     expect(ls.data.has(STORAGE_KEY)).toBe(true);
   });
 
-  it("localStorage bloqueado: funciona em memória e avisa", async () => {
+  it("blocked localStorage: works in memory and warns", async () => {
     vi.stubGlobal("window", {
       get localStorage() {
         throw new Error("SecurityError");
@@ -131,7 +131,7 @@ describe("store", () => {
     expect(store.getSnapshot().issue).toBe("unavailable");
   });
 
-  it("sincroniza com outro separador (evento storage)", async () => {
+  it("syncs with another tab (storage event)", async () => {
     const ls = fakeStorage();
     stubWindow(ls);
     const store = await freshStore();
@@ -148,7 +148,7 @@ describe("store", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("newId gera valores diferentes", async () => {
+  it("newId generates distinct values", async () => {
     const store = await freshStore();
     const ids = new Set(Array.from({ length: 50 }, () => store.newId()));
     expect(ids.size).toBe(50);

@@ -12,14 +12,14 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const unique = (values: string[]) => new Set(values).size === values.length;
 const slugs = new Set(destinations.map((d) => d.slug));
 
-describe("integridade do conteúdo (aplica-se também a conteúdo real que venhas a adicionar)", () => {
-  it("destinos: ids e slugs únicos, slugs válidos para URL", () => {
+describe("content integrity (also applies to any real content you add)", () => {
+  it("destinations: unique ids and slugs, URL-safe slugs", () => {
     expect(unique(destinations.map((d) => d.id))).toBe(true);
     expect(unique(destinations.map((d) => d.slug))).toBe(true);
     for (const d of destinations) expect(d.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 
-  it("destinos: província da lista oficial, categorias válidas, textos preenchidos", () => {
+  it("destinations: province from the official list, valid categories, filled-in text", () => {
     const provinces = new Set(PROVINCES.map((p) => p.name as string));
     for (const d of destinations) {
       expect(provinces.has(d.province), `${d.slug}: província`).toBe(true);
@@ -32,7 +32,7 @@ describe("integridade do conteúdo (aplica-se também a conteúdo real que venha
     }
   });
 
-  it("fotografias: ficheiro existe, alt descritivo, crédito e licença obrigatórios", () => {
+  it("photos: file exists, descriptive alt, credit and license required", () => {
     for (const d of destinations) {
       for (const photo of d.photos ?? []) {
         expect(photo.src, `${d.slug}: caminho`).toMatch(/^\/images\/destinations\/[a-z0-9-]+\/[A-Za-z0-9._-]+\.(jpe?g|png|webp|avif)$/);
@@ -44,7 +44,7 @@ describe("integridade do conteúdo (aplica-se também a conteúdo real que venha
     }
   });
 
-  it("experiências, eventos e histórias: ids únicos e destinos existentes", () => {
+  it("experiences, events and stories: unique ids and existing destinations", () => {
     expect(unique(experiences.map((e) => e.id))).toBe(true);
     expect(unique(events.map((e) => e.id))).toBe(true);
     expect(unique(events.map((e) => e.slug))).toBe(true);
@@ -55,14 +55,14 @@ describe("integridade do conteúdo (aplica-se também a conteúdo real que venha
     for (const e of events) if (e.destinationSlug) expect(slugs.has(e.destinationSlug), `evento ${e.slug}`).toBe(true);
   });
 
-  it("datas em formato ISO e válidas", () => {
+  it("dates are valid ISO dates", () => {
     for (const date of [...events.map((e) => e.date), ...articles.map((a) => a.publishedAt)]) {
       expect(date).toMatch(ISO);
       expect(Number.isNaN(Date.parse(`${date}T00:00:00Z`))).toBe(false);
     }
   });
 
-  it("eventos: província da lista oficial", () => {
+  it("events: province from the official list", () => {
     const provinces = new Set(PROVINCES.map((p) => p.name as string));
     for (const e of events) expect(provinces.has(e.province), e.slug).toBe(true);
   });

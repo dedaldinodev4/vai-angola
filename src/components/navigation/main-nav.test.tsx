@@ -23,7 +23,7 @@ afterEach(() => cleanup());
 
 
 describe("MainNav (mobile menu)", () => {
-  it("open/close, with aria-expanded and Escape button", async () => {
+  it("opens and closes, with aria-expanded and Escape returning focus to the button", async () => {
     const user = userEvent.setup();
     render(<MainNav />);
  
@@ -40,7 +40,7 @@ describe("MainNav (mobile menu)", () => {
     expect(screen.getByRole("button", { name: "Menu" })).toHaveFocus();
   });
 
-  it("choose an link and menu be closed", async () => {
+  it("choosing a link closes the menu", async () => {
     const user = userEvent.setup();
     render(<MainNav />);
     await user.click(screen.getByRole("button", { name: "Menu" }));
@@ -50,7 +50,7 @@ describe("MainNav (mobile menu)", () => {
     expect(screen.queryByRole("navigation", { name: "Principal (móvel)" })).not.toBeInTheDocument();
   });
 
-  it("mark the current page with aria-current", async () => {
+  it("marks the current page with aria-current and passes axe (menu open)", async () => {
     const user = userEvent.setup();
     const { container } = render(<MainNav />);
     await user.click(screen.getByRole("button", { name: "Menu" }));

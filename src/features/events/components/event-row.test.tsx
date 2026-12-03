@@ -22,14 +22,14 @@ afterEach(() => cleanup());
 
 
 describe("Events - EventRow", () => {
-  it("should details event and past events", () => {
+  it("links to the detail page and flags finished events", () => {
     const past = events.find((e) => e.slug === "mostra-de-artesanato-da-baia")!;
     render(<ul><EventRow event={past} status="past" /></ul>);
     expect(screen.getByRole("link", { name: past.title })).toHaveAttribute("href", `/events/${past.slug}`);
     expect(screen.getByText(/já terminado/i)).toBeInTheDocument();
   });
 
-  // it("passa no axe", async () => {
+  // it("passes axe", async () => {
   //   const { container } = render(<ul><EventRow event={events[0]} /></ul>);
   //   expect(await axeViolations(container)).toEqual([]);
   // });

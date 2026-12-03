@@ -15,12 +15,12 @@ describe("Personal - StorageNotice", () => {
     ["unsupported-version", /versão mais recente/],
     ["unavailable", /não permite guardar/],
     ["write-failed", /não foi possível guardar/i],
-  ])("show alert for %s", (issue, text) => {
+  ])("shows a notice for %s", (issue, text) => {
     render(<StorageNotice issue={issue} />);
     expect(screen.getByRole("status")).toHaveTextContent(text);
   });
 
-  it("No show nothing, when don't have problem", () => {
+  it("shows nothing when there is no issue", () => {
     const { container } = render(<StorageNotice issue={null} />);
     expect(container).toBeEmptyDOMElement();
   });

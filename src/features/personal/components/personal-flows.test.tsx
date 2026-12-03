@@ -35,7 +35,7 @@ beforeEach(() => localStorage.clear());
 afterEach(() => cleanup());
 
 describe("favorites", () => {
-  it("save, show in favorites page and survive an refresh", async () => {
+  it("saves, shows on the favorites page and survives a refresh", async () => {
     const user = userEvent.setup();
     let c = await load();
     const first = render(<c.FavoriteButton destinationId={kalandula.id} destinationName={kalandula.name} variant="text" />);
@@ -53,7 +53,7 @@ describe("favorites", () => {
     expect(screen.getByRole("link", { name: kalandula.name })).toBeInTheDocument();
   });
 
-  it("remove from destination card and update the list", async () => {
+  it("removing from the card updates the list and shows the empty state", async () => {
     const user = userEvent.setup();
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, favorites: [kalandula.id], itineraries: [] }));
     const c = await load();
@@ -64,13 +64,13 @@ describe("favorites", () => {
     expect(screen.getByRole("link", { name: /explorar destinos/i })).toHaveAttribute("href", "/explore");
   });
 
-  it("empty state when does not nothing saved", async () => {
+  it("empty state when nothing is saved", async () => {
     const c = await load();
     render(<c.FavoritesView destinations={published} />);
     expect(await screen.findByText(/ainda não guardaste nenhum destino/i)).toBeInTheDocument();
   });
 
-  it("datas corrompted alert user", async () => {
+  it("corrupt data does not crash and warns the user", async () => {
     localStorage.setItem(STORAGE_KEY, "{isto não é json");
     const c = await load();
     render(<c.FavoritesView destinations={published} />);
@@ -78,7 +78,7 @@ describe("favorites", () => {
     expect(screen.getByText(/ainda não guardaste nenhum destino/i)).toBeInTheDocument();
   });
 
-  it("destination favorites does not exists are alert", async () => {
+  it("favorites of destinations that no longer exist are ignored with a notice", async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, favorites: ["dst-999", kalandula.id], itineraries: [] }));
     const c = await load();
     render(<c.FavoritesView destinations={published} />);
@@ -88,14 +88,14 @@ describe("favorites", () => {
 });
 
 describe("personal - hydration", () => {
-  it("The server HTML render on client (No alerts hydration)", async () => {
-    // Estado já guardado: se o cliente lesse o localStorage no primeiro render, haveria diferença.
+  it("server HTML matches the first client render (no hydration warnings)", async () => {
+    // State already saved: if the client read localStorage on the first render, there would be a mismatch.
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, favorites: [kalandula.id], itineraries: [] }));
     const c = await load();
     const tree = <c.FavoriteButton destinationId={kalandula.id} destinationName={kalandula.name} variant="text" />;
 
     const html = renderToString(tree);
-    expect(html).toContain("Guardar nos favoritos"); // servidor: estado neutro
+    expect(html).toContain("Guardar nos favoritos"); // server: neutral state
     expect(html).toContain("disabled");
 
     const container = document.createElement("div");
@@ -109,14 +109,14 @@ describe("personal - hydration", () => {
     });
     spy.mockRestore();
 
-    expect(errors).toEqual([]); // nenhum erro de hidratação
+    expect(errors).toEqual([]); // no hydration errors
     const button = within(container).getByRole("button");
-    expect(button).toHaveAttribute("aria-pressed", "true"); // depois da hidratação já reflete o localStorage
+    expect(button).toHaveAttribute("aria-pressed", "true"); // after hydration it reflects localStorage
     expect(button).toBeEnabled();
     container.remove();
   });
 
-  it("before read the storage show only 'loading' in server", async () => {
+  it("before reading storage the views only show 'loading' on the server", async () => {
     const c = await load();
     expect(renderToString(<c.FavoritesView destinations={published} />)).toContain("A carregar os teus favoritos");
     expect(renderToString(<c.ItinerariesView destinations={published} />)).toContain("A carregar os teus roteiros");
@@ -132,17 +132,17 @@ describe("itineraries", () => {
     let c = await load();
     const view = render(<c.ItinerariesView destinations={published} />);
 
-    // estado vazio
+    // empty state
     expect(await screen.findByText(/ainda não tens roteiros/i)).toBeInTheDocument();
 
-    // criar (com validação)
+    // create (with validation)
     await user.click(screen.getByRole("button", { name: /criar roteiro/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/escreve um nome/i);
     await user.type(screen.getByLabelText(/nome do novo roteiro/i), "  Litoral  ");
     await user.click(screen.getByRole("button", { name: /criar roteiro/i }));
     expect(await screen.findByRole("heading", { name: "Litoral" })).toBeInTheDocument();
 
-    // adicionar duas paragens
+    // add two stops
     const select = screen.getByLabelText(/adicionar paragem/i);
     await user.selectOptions(select, mussulo.id);
     await user.click(screen.getByRole("button", { name: /^adicionar$/i }));
@@ -152,20 +152,20 @@ describe("itineraries", () => {
     const stopTexts = () => screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/destinations/")).map((a) => a.textContent);
     expect(stopTexts()).toEqual([mussulo.name, kalandula.name]);
 
-    // reordenar
+    // reorder
     await user.click(screen.getByRole("button", { name: new RegExp(`^Subir ${kalandula.name}`) }));
     expect(stopTexts()).toEqual([kalandula.name, mussulo.name]);
     expect(screen.getByText(new RegExp(`${kalandula.name} movida para a posição 1 de 2`))).toBeInTheDocument();
     expect(screen.getByRole("button", { name: new RegExp(`^Subir ${kalandula.name}`) })).toBeDisabled();
 
-    // persistência: refresh
+    // persistence: refresh
     view.unmount();
     c = await load();
     render(<c.ItinerariesView destinations={published} />);
     expect(await screen.findByRole("heading", { name: "Litoral" })).toBeInTheDocument();
     expect(stopTexts()).toEqual([kalandula.name, mussulo.name]);
 
-    // renomear
+    // rename
     await user.click(screen.getByRole("button", { name: /^renomear$/i }));
     const input = screen.getByLabelText(/nome do roteiro/i);
     await user.clear(input);
@@ -175,12 +175,12 @@ describe("itineraries", () => {
     await user.click(screen.getByRole("button", { name: /guardar nome/i }));
     expect(await screen.findByRole("heading", { name: "Costa e quedas" })).toBeInTheDocument();
 
-    // remover uma paragem
+    // remove a stop
     await user.click(screen.getByRole("button", { name: new RegExp(`^Remover ${mussulo.name}`) }));
     expect(stopTexts()).toEqual([kalandula.name]);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).itineraries[0].stops).toEqual([kalandula.id]);
 
-    // apagar com confirmação
+    // delete with confirmation
     await user.click(screen.getByRole("button", { name: /^apagar roteiro$/i }));
     await user.click(screen.getByRole("button", { name: /^cancelar$/i }));
     expect(screen.getByRole("heading", { name: "Costa e quedas" })).toBeInTheDocument();
@@ -190,7 +190,7 @@ describe("itineraries", () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).itineraries).toEqual([]);
   });
 
-  it("add an itinerary from detail destination", async () => {
+  it("add to an itinerary from the destination page (create and add, toggle)", async () => {
     const user = userEvent.setup();
     const c = await load();
     render(<c.AddToItinerary destinationId={mussulo.id} destinationName={mussulo.name} />);
@@ -208,7 +208,7 @@ describe("itineraries", () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).itineraries[0].stops).toEqual([]);
   });
 
-  it("name than 60 caracters is input limited", async () => {
+  it("names over 60 characters are capped by the field and the itinerary limit gives a clear error", async () => {
     const user = userEvent.setup();
     const many = Array.from({ length: 20 }, (_, i) => ({ id: `i${i}`, name: `R${i}`, stops: [], createdAt: "t", updatedAt: "t" }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, favorites: [], itineraries: many }));

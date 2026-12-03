@@ -14,38 +14,38 @@ function memory(initial: Record<string, string> = {}): StorageLike & { data: Map
 const state: PersonalState = { version: 1, favorites: ["dst-001"], itineraries: [] };
 
 describe("loadState", () => {
-  it("armazenamento vazio devolve estado vazio sem problema", () => {
+  it("empty storage returns an empty state with no issue", () => {
     expect(loadState(memory())).toEqual({ state: EMPTY_STATE, issue: null });
   });
 
-  it("lê o que saveState gravou", () => {
+  it("reads what saveState wrote", () => {
     const storage = memory();
     expect(saveState(storage, state)).toEqual({ ok: true });
     expect(loadState(storage)).toEqual({ state, issue: null });
   });
 
-  it("JSON corrompido: estado vazio, aviso e cópia de segurança (sem apagar o original)", () => {
+  it("corrupt JSON: empty state, a warning and a backup (the original is kept)", () => {
     const storage = memory({ [STORAGE_KEY]: "{isto não é json" });
     expect(loadState(storage)).toEqual({ state: EMPTY_STATE, issue: "corrupt" });
     expect(storage.data.get(BACKUP_KEY)).toBe("{isto não é json");
     expect(storage.data.get(STORAGE_KEY)).toBe("{isto não é json");
   });
 
-  it("dados parcialmente válidos: mantém o válido e avisa", () => {
+  it("partially valid data: keeps what is valid and warns", () => {
     const raw = JSON.stringify({ version: 1, favorites: ["dst-001", 5], itineraries: [] });
     const storage = memory({ [STORAGE_KEY]: raw });
     expect(loadState(storage)).toEqual({ state: { version: 1, favorites: ["dst-001"], itineraries: [] }, issue: "corrupt" });
     expect(storage.data.get(BACKUP_KEY)).toBe(raw);
   });
 
-  it("versão desconhecida (futura): não perde dados, guarda cópia", () => {
+  it("unknown (future) version: loses no data and keeps a backup", () => {
     const raw = '{"version":9,"x":1}';
     const storage = memory({ [STORAGE_KEY]: raw });
     expect(loadState(storage)).toEqual({ state: EMPTY_STATE, issue: "unsupported-version" });
     expect(storage.data.get(BACKUP_KEY)).toBe(raw);
   });
 
-  it("leitura bloqueada (getItem lança): indisponível", () => {
+  it("blocked read (getItem throws): unavailable", () => {
     const blocked: StorageLike = {
       getItem: () => {
         throw new Error("SecurityError");
@@ -55,7 +55,7 @@ describe("loadState", () => {
     expect(loadState(blocked)).toEqual({ state: EMPTY_STATE, issue: "unavailable" });
   });
 
-  it("falha ao gravar a cópia de segurança não rebenta", () => {
+  it("failing to write the backup does not crash", () => {
     const storage: StorageLike = {
       getItem: () => "lixo",
       setItem: () => {
@@ -67,7 +67,7 @@ describe("loadState", () => {
 });
 
 describe("saveState", () => {
-  it("devolve ok:false quando o armazenamento está cheio", () => {
+  it("returns ok:false when storage is full", () => {
     const full: StorageLike = {
       getItem: () => null,
       setItem: () => {
